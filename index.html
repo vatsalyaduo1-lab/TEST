@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Vatsalya Public School — Student Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    try {
+      var pref = localStorage.getItem('vps-student-theme') || 'system';
+      var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    } catch (_) {}
+  })();
+</script>
+<style>
+  :root{
+    --bg:#F8FAFC; --card:#FFFFFF; --surface-soft:#FBFCFD; --border:#E2E8F0; --border-strong:#CBD5E1;
+    --text:#0F172A; --muted:#64748B; --subtle:#94A3B8; --hover:#F1F5F9;
+    --topbar-bg:rgba(255,255,255,.92);
+    --accent:#1E293B; --accent-hover:#0F172A; --blue:#2563EB; --blue-bg:#EFF6FF; --blue-text:#1D4ED8; --blue-border:#BFDBFE;
+    --selected-text:#1E3A8A;
+    --green:#15803D; --green-bg:#F0FDF4; --green-border:#BBF7D0;
+    --red:#B91C1C; --red-bg:#FEF2F2; --red-border:#FECACA;
+    --amber:#B45309; --amber-bg:#FFFBEB; --amber-border:#FDE68A;
+    --radius:10px; --radius-sm:7px;
+    --shadow:0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 20px 40px -16px rgba(15,23,42,.28);
+    --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1120; --card:#111827; --surface-soft:#0F172A; --border:#243044; --border-strong:#334155;
+    --text:#F1F5F9; --muted:#94A3B8; --subtle:#64748B; --hover:#1E293B;
+    --topbar-bg:rgba(17,24,39,.92);
+    --accent:#3B82F6; --accent-hover:#2563EB; --blue:#60A5FA; --blue-bg:rgba(59,130,246,.14); --blue-text:#93C5FD; --blue-border:rgba(96,165,250,.35);
+    --selected-text:#DBEAFE;
+    --green:#4ADE80; --green-bg:rgba(34,197,94,.14); --green-border:rgba(74,222,128,.35);
+    --red:#F87171; --red-bg:rgba(239,68,68,.14); --red-border:rgba(248,113,113,.35);
+    --amber:#FBBF24; --amber-bg:rgba(245,158,11,.14); --amber-border:rgba(251,191,36,.35);
+    --shadow:0 1px 2px rgba(0,0,0,.35);
+    --shadow-lg:0 24px 48px -16px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background .18s ease,color .18s ease}
+  body.modal-open{overflow:hidden}
+  [hidden]{display:none !important}
+  h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .mono{font-family:var(--mono);font-size:13px}
+  .right{text-align:right}
+  .spacer{flex:1}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:14px}
+
+  /* Buttons */
+  .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);color:var(--text);font:500 13.5px/1 var(--font);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+  .btn:hover{background:var(--hover);border-color:var(--border-strong)}
+  .btn:focus-visible,.input:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.22);border-color:var(--blue)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn-green{background:#15803D;border-color:#15803D;color:#fff}
+  .btn-green:hover{background:#166534;border-color:#166534}
+  .btn-blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+  .btn-blue:hover{filter:brightness(0.96)}
+  .btn-danger{color:var(--red)}
+  .btn-danger:hover{background:var(--red-bg);border-color:var(--red-border)}
+  .btn-sm{height:30px;padding:0 10px;font-size:12.5px}
+  .btn-block{width:100%}
+  .spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Forms */
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field > label{font-size:12.5px;font-weight:500;color:var(--text)}
+  .input{width:100%;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font:400 14px var(--font);transition:border-color .15s,box-shadow .15s}
+  .input::placeholder{color:var(--subtle)}
+  select.input{cursor:pointer}
+  .hint{font-size:12px;color:var(--muted)}
+
+  .seg{display:flex;padding:3px;background:var(--hover);border:1px solid var(--border);border-radius:9px;gap:2px}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;padding:8px 10px;border-radius:6px;font:500 13px var(--font);color:var(--muted);cursor:pointer;transition:all .15s}
+  .seg button.active{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.12),0 0 0 1px var(--border)}
+
+  /* Alerts & badges */
+  .alert{padding:10px 12px;border-radius:var(--radius-sm);font-size:13px;border:1px solid;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+  .alert-error{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .alert-success{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .alert-info{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+  .alert-warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:500;border:1px solid var(--border);background:var(--card);color:var(--muted);white-space:nowrap}
+  .badge-green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .badge-red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .badge-amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .badge-blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+  .badge-gray{background:var(--hover);color:var(--muted)}
+  .badge-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  /* Layout */
+  .topbar{position:sticky;top:0;z-index:30;background:var(--topbar-bg);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--border)}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+  .brand-name{font-weight:600;font-size:14.5px;white-space:nowrap}
+  .brand-sub{font-size:12px;color:var(--muted);white-space:nowrap}
+  .stu-pill{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);background:var(--hover);border:1px solid var(--border);padding:4px 10px;border-radius:999px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs-wrap{border-top:1px solid var(--border);background:var(--card)}
+  .tabs{max-width:1080px;margin:0 auto;padding:0 14px;display:flex;gap:2px}
+  .tab{appearance:none;border:0;background:transparent;padding:12px 14px 11px;font:500 13.5px var(--font);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--text);border-bottom-color:var(--accent)}
+
+  main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .page-title{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .page-desc{color:var(--muted);margin-top:3px;font-size:13.5px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:18px}
+
+  /* Optional subject inline bar */
+  .opt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-bar label{font-size:12.5px;color:var(--muted);font-weight:500}
+  .opt-select{height:32px;padding:0 10px;font-size:12.5px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-family:var(--font);cursor:pointer}
+
+  /* Auth */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .auth-card{width:100%;max-width:400px}
+  .auth-brand{text-align:center;margin-bottom:20px}
+  .auth-brand .brand-mark{width:46px;height:46px;border-radius:12px;font-size:20px;margin:0 auto 12px}
+  .auth-brand h1{font-size:19px}
+  .auth-brand p{color:var(--muted);font-size:13px;margin-top:4px}
+
+  /* Test Cards */
+  .test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .test-card{padding:18px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
+  .test-card:hover{border-color:var(--border-strong);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+  .test-title{font-size:15.5px;font-weight:600;line-height:1.35}
+  .test-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+  .empty{padding:44px 20px;text-align:center;color:var(--muted)}
+  .empty h3{color:var(--text);font-size:15px;margin-bottom:4px}
+
+  /* Results Table */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{font-weight:500;font-size:12px;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-soft);white-space:nowrap}
+  td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  .pct-bar{display:inline-block;width:64px;height:6px;border-radius:9px;background:var(--hover);vertical-align:middle;margin-left:8px;overflow:hidden}
+  .pct-bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+
+  /* Live Quiz Runner */
+  .quiz-layout{display:grid;grid-template-columns:1fr 270px;gap:18px;align-items:start}
+  .quiz-bar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--border)}
+  .quiz-bar-inner{max-width:1080px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:12px}
+  .timer-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-family:var(--mono);font-weight:600;font-size:13.5px;background:var(--hover);border:1px solid var(--border);color:var(--text)}
+  .timer-pill.warn{background:var(--red-bg);border-color:var(--red-border);color:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+  .q-stage{padding:22px}
+  .q-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .q-num-badge{font-size:13px;font-weight:600;background:var(--hover);border:1px solid var(--border);padding:4px 10px;border-radius:6px}
+  .q-body-text{font-size:16px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;margin-bottom:16px;font-weight:500}
+  .q-img-wrap{display:inline-block;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:18px;background:#fff;cursor:zoom-in;max-width:100%}
+  .q-img-wrap img{display:block;max-width:100%;max-height:360px;object-fit:contain}
+  .q-options{display:flex;flex-direction:column;gap:10px}
+  .opt-choice{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:9px;background:var(--card);cursor:pointer;text-align:left;font:400 14.5px var(--font);color:var(--text);transition:all .15s;width:100%}
+  .opt-choice:hover{border-color:var(--border-strong);background:var(--hover)}
+  .opt-choice.selected{border-color:var(--blue);background:var(--blue-bg);color:var(--selected-text);font-weight:500}
+  .opt-letter{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--hover);font-weight:600;font-size:13px;flex:none;color:var(--text)}
+  .opt-choice.selected .opt-letter{background:var(--blue);color:#fff}
+  .q-nav-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap}
+
+  .palette-card{padding:16px;position:sticky;top:76px}
+  .palette-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .pal-btn{appearance:none;height:36px;border-radius:7px;border:1px solid var(--border);background:var(--card);font:600 12.5px var(--font);color:var(--muted);cursor:pointer;transition:all .12s}
+  .pal-btn:hover{border-color:var(--border-strong)}
+  .pal-btn.answered{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .pal-btn.current{box-shadow:0 0 0 2px var(--accent);color:var(--text);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid var(--border)}
+
+  /* Result Summary */
+  .summary-card{max-width:480px;margin:40px auto;padding:32px 24px;text-align:center}
+  .score-ring{width:110px;height:110px;border-radius:50%;background:var(--green-bg);border:3px solid var(--green);color:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 18px}
+  .score-ring strong{font-size:28px;line-height:1}
+  .score-ring span{font-size:12px;margin-top:2px;font-weight:500}
+  .sum-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 24px}
+  .sum-stat{background:var(--hover);border:1px solid var(--border);border-radius:8px;padding:10px}
+  .sum-stat strong{display:block;font-size:16px}
+  .sum-stat span{font-size:11.5px;color:var(--muted)}
+
+  /* Settings Modal */
+  .set-section{display:flex;flex-direction:column;gap:8px}
+  .set-label{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .info-grid{background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .info-item span{display:block;font-size:11.5px;color:var(--muted)}
+  .info-item strong{display:block;font-size:13px;font-weight:600;color:var(--text);word-break:break-word}
+  .about-box{background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;flex-direction:column;gap:10px;font-size:12.8px;line-height:1.55;color:var(--text)}
+  .about-box h4{font-size:14px;color:var(--text)}
+  .about-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px;color:var(--muted)}
+  .about-list strong{color:var(--text);font-weight:600}
+  .about-credit{padding-top:8px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px}
+  .modal-close{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:30px;height:30px;border-radius:7px;display:grid;place-items:center;cursor:pointer;font-size:15px}
+  .modal-close:hover{background:var(--hover);color:var(--text)}
+
+  /* Modal & Zoom */
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.52);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .15s}
+  .modal.open{opacity:1}
+  .modal-card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);width:100%;max-width:460px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+  .modal-head{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex:none}
+  .modal-head h3{font-size:15.5px}
+  .modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+  .modal-foot{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+  .zoom-modal{background:rgba(15,23,42,.88);padding:0}
+  .zoom-stage{position:relative;width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;padding:48px 16px}
+  .zoom-stage img{max-width:100%;height:auto;background:#fff;border-radius:6px}
+  .icon-btn{appearance:none;border:0;background:#fff;color:#0F172A;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;cursor:pointer;position:fixed;top:14px;right:14px;font-size:16px}
+
+  /* Toasts */
+  .toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;width:calc(100% - 32px);max-width:420px;pointer-events:none}
+  .toast{background:#0F172A;color:#fff;padding:10px 14px;border-radius:9px;font-size:13px;box-shadow:var(--shadow-lg);pointer-events:auto;border:1px solid #334155}
+  .toast.success::before{content:"✓ ";color:#86EFAC;font-weight:700}
+  .toast.error{background:#7F1D1D;border-color:#991B1B}
+  .toast.error::before{content:"! ";color:#FCA5A5;font-weight:700}
+
+  @media (max-width:820px){
+    .quiz-layout{grid-template-columns:1fr}
+    .palette-card{position:static}
+  }
+  @media (max-width:640px){
+    main{padding:18px 14px 70px}
+    .stu-pill,.hide-sm{display:none}
+    .topbar-inner,.quiz-bar-inner{padding:0 14px}
+    .q-stage{padding:16px}
+    .info-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== AUTH VIEW =================== -->
+<section id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-mark">V</div>
+      <h1>Vatsalya Public School</h1>
+      <p>Student Online Assessment Portal</p>
+    </div>
+
+    <div class="card card-pad stack">
+      <div class="seg" role="tablist">
+        <button type="button" id="authTabLogin" class="active" role="tab">Login</button>
+        <button type="button" id="authTabReg" role="tab">First-Time Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="stack" novalidate>
+        <div class="field">
+          <label for="loginRoll">Roll Number</label>
+          <input id="loginRoll" class="input mono" type="text" placeholder="e.g. 12101" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPwd">Password</label>
+          <input id="loginPwd" class="input" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+        <div id="loginAlert" class="alert" hidden></div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block" style="height:40px">Sign in</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="regForm" class="stack" hidden novalidate>
+        <div class="field">
+          <label for="regRoll">Roll Number</label>
+          <input id="regRoll" class="input mono" type="text" placeholder="e.g. 12101" required>
+        </div>
+        <div class="field">
+          <label for="regScholar">Scholar Number</label>
+          <input id="regScholar" class="input mono" type="text" placeholder="e.g. 4501" required>
+          <span class="hint">Used once to verify your identity and set your password.</span>
+        </div>
+        <div class="field">
+          <label for="regOptional">Optional Subject <span class="muted" style="font-weight:400">(optional)</span></label>
+          <select id="regOptional" class="input">
+            <option value="">None / Not applicable</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Physical Education">Physical Education</option>
+            <option value="Legal Studies">Legal Studies</option>
+            <option value="Economics">Economics</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regPwd">Create Password</label>
+          <input id="regPwd" class="input" type="password" placeholder="Minimum 4 characters" required>
+        </div>
+        <div class="field">
+          <label for="regPwd2">Confirm Password</label>
+          <input id="regPwd2" class="input" type="password" placeholder="Re-enter your password" required>
+        </div>
+        <div id="regAlert" class="alert" hidden></div>
+        <button id="regBtn" type="submit" class="btn btn-primary btn-block" style="height:40px">Register &amp; Sign in</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- =================== DASHBOARD VIEW =================== -->
+<div id="dashView" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div>
+          <div class="brand-name">Vatsalya Public School</div>
+          <div class="brand-sub">Student Portal</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div id="stuPill" class="stu-pill"></div>
+      <button id="settingsBtn" class="btn btn-sm" type="button" aria-label="Settings">Settings</button>
+      <button id="logoutBtn" class="btn btn-sm hide-sm" type="button">Sign out</button>
+    </div>
+    <div class="tabs-wrap">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="tests" role="tab">Available Tests</button>
+        <button class="tab" data-tab="results" role="tab">My Results</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Available Tests -->
+    <section id="panel-tests">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">Available Tests</h2>
+          <p id="dashSubtitle" class="page-desc">Active tests assigned to your class.</p>
+        </div>
+        <div class="opt-bar">
+          <label for="dashOptionalSelect">Optional Subject:</label>
+          <select id="dashOptionalSelect" class="opt-select">
+            <option value="">None</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Physical Education">Physical Education</option>
+            <option value="Legal Studies">Legal Studies</option>
+            <option value="Economics">Economics</option>
+          </select>
+          <button id="refreshTestsBtn" class="btn btn-sm">Refresh</button>
+        </div>
+      </div>
+      <div id="testsAlert" class="alert" hidden style="margin-bottom:14px"></div>
+      <div id="testsGrid" class="test-grid"></div>
+    </section>
+
+    <!-- My Results -->
+    <section id="panel-results" hidden>
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">My Results</h2>
+          <p class="page-desc">Your completed test scores and submission history.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Test Title</th>
+                <th>Score</th>
+                <th class="hide-sm">Percentage</th>
+                <th>Submitted On</th>
+              </tr>
+            </thead>
+            <tbody id="myResultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- =================== QUIZ RUNNER VIEW =================== -->
+<div id="quizView" hidden>
+  <header class="quiz-bar">
+    <div class="quiz-bar-inner">
+      <div style="min-width:0">
+        <div id="qrTitle" class="brand-name" style="overflow:hidden;text-overflow:ellipsis"></div>
+        <div id="qrSub" class="brand-sub"></div>
+      </div>
+      <div class="spacer"></div>
+      <div id="qrTimer" class="timer-pill" hidden>00:00</div>
+      <button id="qrSubmitTopBtn" class="btn btn-sm btn-green">Submit Test</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="quiz-layout">
+      <!-- Current Question -->
+      <div class="card q-stage">
+        <div class="q-header">
+          <span id="qrQNum" class="q-num-badge">Question 1 of 10</span>
+          <button id="qrClearBtn" class="btn btn-sm" type="button">Clear choice</button>
+        </div>
+        <div id="qrImgWrap" class="q-img-wrap" hidden>
+          <img id="qrImg" alt="Question image">
+        </div>
+        <div id="qrText" class="q-body-text"></div>
+        <div id="qrOptions" class="q-options"></div>
+        <div class="q-nav-footer">
+          <button id="qrPrevBtn" class="btn" type="button">← Previous</button>
+          <span id="qrProgressText" class="muted" style="font-size:12.5px">0 answered</span>
+          <button id="qrNextBtn" class="btn btn-primary" type="button">Next →</button>
+        </div>
+      </div>
+
+      <!-- Palette -->
+      <aside class="card palette-card">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:13.5px">Question Palette</strong>
+          <span id="palCountBadge" class="badge badge-green">0 / 0</span>
+        </div>
+        <div id="paletteGrid" class="palette-grid"></div>
+        <div class="legend">
+          <span><i style="background:var(--green-bg);border-color:var(--green-border)"></i>Answered</span>
+          <span><i style="background:var(--card)"></i>Not answered</span>
+          <span><i style="border:2px solid var(--accent)"></i>Current</span>
+        </div>
+        <button id="qrSubmitSideBtn" class="btn btn-green btn-block" style="margin-top:16px">Finish &amp; Submit</button>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- =================== RESULT SUMMARY VIEW =================== -->
+<section id="summaryView" hidden style="padding:20px">
+  <div class="card summary-card">
+    <div class="score-ring">
+      <strong id="sumScore">0/0</strong>
+      <span id="sumPct">0%</span>
+    </div>
+    <h2 style="font-size:20px">Test Submitted!</h2>
+    <p id="sumTestTitle" class="muted" style="margin-top:4px;font-size:13.5px"></p>
+    <div class="sum-stats">
+      <div class="sum-stat"><strong id="sumTotal">0</strong><span>Total Qs</span></div>
+      <div class="sum-stat"><strong id="sumAnswered" style="color:var(--blue)">0</strong><span>Answered</span></div>
+      <div class="sum-stat"><strong id="sumCorrect" style="color:var(--green)">0</strong><span>Correct</span></div>
+    </div>
+    <button id="sumBackBtn" class="btn btn-primary btn-block" style="height:40px">Back to Dashboard</button>
+  </div>
+</section>
+
+<!-- =================== SETTINGS MODAL =================== -->
+<div id="settingsModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="settingsModalTitle">Settings</h3>
+      <button id="settingsCloseX" type="button" class="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Theme -->
+      <div class="set-section">
+        <span class="set-label">Appearance</span>
+        <div class="seg" role="group" aria-label="Theme selection">
+          <button type="button" data-theme-opt="light">Light</button>
+          <button type="button" data-theme-opt="dark">Dark</button>
+          <button type="button" data-theme-opt="system">System</button>
+        </div>
+        <span class="hint">Your selected theme preference is saved automatically on this device.</span>
+      </div>
+
+      <!-- Account Info -->
+      <div class="set-section">
+        <span class="set-label">Student Profile</span>
+        <div class="info-grid">
+          <div class="info-item"><span>Name</span><strong id="setStuName">—</strong></div>
+          <div class="info-item"><span>Roll Number</span><strong id="setStuRoll" class="mono">—</strong></div>
+          <div class="info-item"><span>Class &amp; Section</span><strong id="setStuClass">—</strong></div>
+          <div class="info-item"><span>Optional Subject</span><strong id="setStuOpt">None</strong></div>
+          <div class="info-item" id="setStreamWrap" hidden style="grid-column:1/-1"><span>Stream</span><strong id="setStuStream">—</strong></div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="set-section">
+        <span class="set-label">About This Portal</span>
+        <div class="about-box">
+          <div>
+            <h4>Vatsalya Public School — Student Assessment Portal</h4>
+            <p class="muted" style="margin-top:4px">An official digital examination platform developed to conduct secure, structured, and accessible online assessments for students across all academic classes.</p>
+          </div>
+          <ul class="about-list">
+            <li><strong>Purpose:</strong> Facilitating streamlined unit tests, timed evaluations, and instant result processing in an intuitive, distraction-free environment.</li>
+            <li><strong>Key Capabilities:</strong> Role-based student authentication, class and optional-subject filtering, automated evaluation, and responsive multi-device compatibility.</li>
+            <li><strong>Version:</strong> 2.0 (2026 Release)</li>
+            <li><strong>Support:</strong> For account recovery, subject updates, or examination-related assistance, please contact the respective class teacher or school administration.</li>
+          </ul>
+          <div class="about-credit">
+            <span class="muted">Designed &amp; Developed by</span>
+            <strong>Shivin Joshi</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="settingsLogoutBtn" type="button" class="btn btn-danger btn-sm">Sign out</button>
+      <button id="settingsDoneBtn" type="button" class="btn btn-primary btn-sm">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== SUBMIT CONFIRM MODAL =================== -->
+<div id="submitModal" class="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:420px">
+    <div class="modal-head"><h3>Submit your test?</h3></div>
+    <div class="modal-body">
+      <p id="submitModalMsg" class="muted" style="font-size:13.5px"></p>
+      <div id="submitUnansweredWarn" class="alert alert-warn" hidden></div>
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end">
+      <button id="submitCancelBtn" type="button" class="btn">Review answers</button>
+      <button id="submitConfirmBtn" type="button" class="btn btn-green">Yes, Submit Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== IMAGE ZOOM =================== -->
+<div id="zoomModal" class="modal zoom-modal" hidden role="dialog" aria-modal="true">
+  <div class="zoom-stage" id="zoomStage"><img id="zoomImg" alt="Enlarged question"></div>
+  <button type="button" class="icon-btn" id="zoomCloseBtn" aria-label="Close">✕</button>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL = 'https://kqrsffzbtxehewqzaaoe.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxcnNmZnpidHhlaGV3cXphYW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODUyNTIsImV4cCI6MjExMjU2MTI1Mn0.2p1uQ6As_SHYPENxQ81GHtJ0pSGINmY_KLHjc5GsNMY';
+
+const STORAGE_KEY = 'vps-student-session';
+const THEME_KEY = 'vps-student-theme';
+const DEFAULT_OPTIONALS = ['Computer Science', 'Physical Education', 'Legal Studies', 'Economics'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+let sb = null;
+const state = {
+  student: null,
+  optionalOptions: [...DEFAULT_OPTIONALS],
+  quizzes: [],
+  submissions: [],
+  activeQuiz: null,
+  questions: [],
+  answers: {},
+  currentIndex: 0,
+  timerHandle: null,
+  secondsLeft: 0,
+  submitting: false
+};
+
+/* ---------- Theme ---------- */
+const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function getThemePref() {
+  try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (_) { return 'system'; }
+}
+function applyTheme(pref) {
+  const mode = (pref === 'light' || pref === 'dark' || pref === 'system') ? pref : 'system';
+  const resolved = mode === 'system' ? ((mediaDark && mediaDark.matches) ? 'dark' : 'light') : mode;
+  document.documentElement.setAttribute('data-theme', resolved);
+  $$('[data-theme-opt]').forEach(btn => btn.classList.toggle('active', btn.dataset.themeOpt === mode));
+}
+function setThemePref(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch (_) {}
+  applyTheme(pref);
+}
+if (mediaDark && mediaDark.addEventListener) {
+  mediaDark.addEventListener('change', () => {
+    if (getThemePref() === 'system') applyTheme('system');
+  });
+}
+$$('[data-theme-opt]').forEach(btn => btn.addEventListener('click', () => setThemePref(btn.dataset.themeOpt)));
+
+/* ---------- Helpers ---------- */
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function normRoll(v) { return String(v ?? '').replace(/\s+/g, '').toUpperCase(); }
+function fmtDateTime(iso) { return iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'; }
+function pct(s, t) { return t ? Math.round((s / t) * 1000) / 10 : 0; }
+function fmtTimer(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+function isBelow11th(className) {
+  const str = String(className || '').trim().toLowerCase();
+  if (!str) return false;
+  const numMatch = str.match(/\d+/);
+  if (numMatch) return parseInt(numMatch[0], 10) < 11;
+  return ['nursery', 'lkg', 'ukg', 'kg', 'prep', 'playgroup'].some(k => str.includes(k));
+}
+function showAlert(el, type, html) { el.className = 'alert alert-' + type; el.innerHTML = html; el.hidden = false; }
+function clearAlert(el) { el.hidden = true; el.innerHTML = ''; }
+function toast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function setBusy(btn, busy, text) {
+  if (busy) {
+    if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>${esc(text || 'Please wait…')}`;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.label) { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; }
+  }
+}
+function showScreen(id) {
+  ['authView', 'dashView', 'quizView', 'summaryView'].forEach(v => { $('#' + v).hidden = v !== id; });
+}
+
+/* ---------- Settings Modal ---------- */
+function openSettingsModal() {
+  const s = state.student;
+  if (s) {
+    const junior = isBelow11th(s.class_name);
+    $('#setStuName').textContent = s.student_name || '—';
+    $('#setStuRoll').textContent = s.roll_number || '—';
+    $('#setStuClass').textContent = `Class ${s.class_name || '—'}${s.section ? '-' + s.section : ''}`;
+    $('#setStuOpt').textContent = s.optional_subject || 'None';
+    if (!junior && s.stream) {
+      $('#setStuStream').textContent = s.stream;
+      $('#setStreamWrap').hidden = false;
+    } else {
+      $('#setStreamWrap').hidden = true;
+    }
+  }
+  applyTheme(getThemePref());
+  const m = $('#settingsModal');
+  m.hidden = false;
+  m.classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function closeSettingsModal() {
+  const m = $('#settingsModal');
+  m.classList.remove('open');
+  m.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+$('#settingsBtn').addEventListener('click', openSettingsModal);
+$('#settingsCloseX').addEventListener('click', closeSettingsModal);
+$('#settingsDoneBtn').addEventListener('click', closeSettingsModal);
+$('#settingsModal').addEventListener('click', e => { if (e.target === $('#settingsModal')) closeSettingsModal(); });
+$('#settingsLogoutBtn').addEventListener('click', () => {
+  closeSettingsModal();
+  signOutStudent();
+});
+
+/* ---------- Load Optional Subjects Dynamically ---------- */
+function populateOptionalSelects() {
+  const opts = state.optionalOptions;
+  const regSel = $('#regOptional');
+  const dashSel = $('#dashOptionalSelect');
+  const regVal = regSel.value;
+  const dashVal = (state.student && state.student.optional_subject) || '';
+
+  regSel.innerHTML = `<option value="">None / Not applicable</option>` +
+    opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  if (opts.includes(regVal)) regSel.value = regVal;
+
+  dashSel.innerHTML = `<option value="">None</option>` +
+    opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  if (dashVal && !opts.includes(dashVal)) {
+    const extra = document.createElement('option');
+    extra.value = dashVal; extra.textContent = dashVal;
+    dashSel.appendChild(extra);
+  }
+  dashSel.value = dashVal;
+}
+
+async function loadOptionalSubjects() {
+  try {
+    const { data, error } = await sb.from('subjects').select('name, stream');
+    if (error || !data) return;
+    const found = data
+      .filter(row => String(row.stream || '').trim().toLowerCase() === 'optional')
+      .map(row => String(row.name || '').trim())
+      .filter(Boolean);
+    if (found.length) {
+      const merged = Array.from(new Set([...found, ...DEFAULT_OPTIONALS])).sort();
+      state.optionalOptions = merged;
+      populateOptionalSelects();
+    }
+  } catch (_) {}
+}
+
+/* ---------- Auth Tabs ---------- */
+function switchAuthTab(mode) {
+  const isLogin = mode === 'login';
+  $('#authTabLogin').classList.toggle('active', isLogin);
+  $('#authTabReg').classList.toggle('active', !isLogin);
+  $('#loginForm').hidden = !isLogin;
+  $('#regForm').hidden = isLogin;
+  clearAlert($('#loginAlert')); clearAlert($('#regAlert'));
+}
+$('#authTabLogin').addEventListener('click', () => switchAuthTab('login'));
+$('#authTabReg').addEventListener('click', () => switchAuthTab('reg'));
+
+/* ---------- Auth Actions ---------- */
+function saveSession(stu) {
+  state.student = stu;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stu));
+}
+function clearSession() {
+  state.student = null;
+  localStorage.removeItem(STORAGE_KEY);
+}
+function signOutStudent() {
+  clearSession();
+  stopTimer();
+  showScreen('authView');
+  $('#loginPwd').value = '';
+}
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearAlert($('#loginAlert'));
+  const roll = normRoll($('#loginRoll').value);
+  const pwd = $('#loginPwd').value;
+  if (!roll || !pwd) return showAlert($('#loginAlert'), 'error', 'Enter your Roll Number and Password.');
+  const btn = $('#loginBtn'); setBusy(btn, true, 'Signing in…');
+  try {
+    const { data, error } = await sb.rpc('student_login', { p_roll_number: roll, p_password: pwd });
+    setBusy(btn, false);
+    if (error) return showAlert($('#loginAlert'), 'error', esc(error.message));
+    if (!data || !data.ok) return showAlert($('#loginAlert'), 'error', esc((data && data.message) || 'Invalid roll number or password.'));
+    const stu = data.student || data;
+    saveSession({
+      id: stu.id,
+      roll_number: stu.roll_number || roll,
+      student_name: stu.student_name || roll,
+      class_name: stu.class_name || '',
+      section: stu.section || '',
+      stream: stu.stream || '',
+      optional_subject: stu.optional_subject || ''
+    });
+    enterDashboard();
+  } catch (err) {
+    setBusy(btn, false);
+    showAlert($('#loginAlert'), 'error', 'Could not sign in. Please try again.');
+  }
+});
+
+$('#regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearAlert($('#regAlert'));
+  const roll = normRoll($('#regRoll').value);
+  const scholar = $('#regScholar').value.trim().toUpperCase();
+  const optional_subject = $('#regOptional').value.trim() || null;
+  const pwd = $('#regPwd').value;
+  const pwd2 = $('#regPwd2').value;
+  if (!roll || !scholar) return showAlert($('#regAlert'), 'error', 'Roll Number and Scholar Number are required.');
+  if (pwd.length < 4) return showAlert($('#regAlert'), 'error', 'Password must be at least 4 characters.');
+  if (pwd !== pwd2) return showAlert($('#regAlert'), 'error', 'Passwords do not match.');
+  const btn = $('#regBtn'); setBusy(btn, true, 'Registering…');
+  try {
+    const { data, error } = await sb.rpc('student_register', {
+      p_roll_number: roll,
+      p_scholar_no: scholar,
+      p_password: pwd,
+      p_optional_subject: optional_subject
+    });
+    setBusy(btn, false);
+    if (error) return showAlert($('#regAlert'), 'error', esc(error.message));
+    if (!data || !data.ok) return showAlert($('#regAlert'), 'error', esc((data && data.message) || 'Registration failed. Check your Roll & Scholar Number.'));
+    const stu = data.student || data;
+    saveSession({
+      id: stu.id,
+      roll_number: stu.roll_number || roll,
+      student_name: stu.student_name || roll,
+      class_name: stu.class_name || '',
+      section: stu.section || '',
+      stream: stu.stream || '',
+      optional_subject: stu.optional_subject || optional_subject || ''
+    });
+    toast('Registration successful!', 'success');
+    enterDashboard();
+  } catch (err) {
+    setBusy(btn, false);
+    showAlert($('#regAlert'), 'error', 'Could not register. Please try again.');
+  }
+});
+
+$('#logoutBtn').addEventListener('click', signOutStudent);
+
+/* ---------- Dashboard ---------- */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.toggle('active', x === t));
+  $('#panel-tests').hidden = t.dataset.tab !== 'tests';
+  $('#panel-results').hidden = t.dataset.tab !== 'results';
+}));
+
+$('#dashOptionalSelect').addEventListener('change', async e => {
+  if (!state.student) return;
+  const val = e.target.value.trim();
+  const prev = state.student.optional_subject || '';
+  try {
+    const { data, error } = await sb.rpc('student_set_optional_subject', {
+      p_roll_number: state.student.roll_number,
+      p_optional_subject: val || null
+    });
+    if (error || (data && !data.ok)) {
+      e.target.value = prev;
+      return toast((error && error.message) || (data && data.message) || 'Could not update optional subject.', 'error');
+    }
+    state.student.optional_subject = val;
+    saveSession(state.student);
+    toast(val ? `Optional subject set to ${val}` : 'Optional subject cleared', 'success');
+    loadDashboardData();
+  } catch (_) {
+    e.target.value = prev;
+    toast('Could not update optional subject.', 'error');
+  }
+});
+
+async function enterDashboard() {
+  const s = state.student;
+  const junior = isBelow11th(s.class_name);
+  $('#stuPill').textContent = `${s.student_name} (${s.roll_number})`;
+  const parts = [`Class ${s.class_name || '—'}${s.section ? '-' + s.section : ''}`];
+  if (!junior && s.stream) parts.push(s.stream);
+  $('#dashSubtitle').textContent = parts.join(' · ');
+  populateOptionalSelects();
+  showScreen('dashView');
+  await loadDashboardData();
+}
+
+async function loadDashboardData() {
+  clearAlert($('#testsAlert'));
+  const s = state.student;
+  const junior = isBelow11th(s.class_name);
+  const sStream = (s.stream || '').trim().toLowerCase();
+  const sOpt = (s.optional_subject || '').trim().toLowerCase();
+
+  const [qRes, subRes] = await Promise.all([
+    sb.from('quizzes')
+      .select('*, questions(count)')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false }),
+    sb.from('submissions')
+      .select('id, quiz_id, score, total_questions, submitted_at, quizzes(title, subject)')
+      .eq('roll_number', s.roll_number)
+      .order('submitted_at', { ascending: false })
+  ]);
+  if (qRes.error) return showAlert($('#testsAlert'), 'error', esc(qRes.error.message));
+  if (subRes.error) return showAlert($('#testsAlert'), 'error', esc(subRes.error.message));
+
+  state.submissions = subRes.data || [];
+  const submittedIds = new Set(state.submissions.map(x => x.quiz_id));
+
+  state.quizzes = (qRes.data || [])
+    .filter(q => {
+      const matchClass = !q.class_name || q.class_name === s.class_name;
+      if (!matchClass) return false;
+
+      const qStream = (q.stream || '').trim().toLowerCase();
+      const qSubj = (q.subject || '').trim().toLowerCase();
+
+      if (qStream === 'optional') {
+        return !!sOpt && qSubj === sOpt;
+      }
+
+      if (junior) return true;
+
+      return (
+        !qStream ||
+        !sStream ||
+        qStream === sStream ||
+        ['common', 'all', 'general'].includes(qStream)
+      );
+    })
+    .map(q => ({
+      ...q,
+      qCount: (q.questions && q.questions[0] && q.questions[0].count) || 0,
+      alreadyDone: submittedIds.has(q.id),
+      expired: !!(q.expires_at && new Date(q.expires_at) <= new Date())
+    }))
+    .filter(q => q.qCount > 0);
+
+  renderTestsGrid();
+  renderMyResults();
+}
+
+$('#refreshTestsBtn').addEventListener('click', loadDashboardData);
+
+function renderTestsGrid() {
+  const grid = $('#testsGrid');
+  if (!state.quizzes.length) {
+    grid.innerHTML = `<div class="card empty" style="grid-column:1/-1"><h3>No active tests right now</h3><p>Check back later when your teacher activates a new test.</p></div>`;
+    return;
+  }
+  grid.innerHTML = state.quizzes.map(q => {
+    let badge = '<span class="badge badge-dot badge-green">Live</span>';
+    let btnHtml = `<button class="btn btn-primary btn-block" data-start="${q.id}">Start Test →</button>`;
+    if (q.alreadyDone) {
+      badge = '<span class="badge badge-blue">Submitted</span>';
+      btnHtml = `<button class="btn btn-block" disabled>Already Completed</button>`;
+    } else if (q.expired) {
+      badge = '<span class="badge badge-gray">Expired</span>';
+      btnHtml = `<button class="btn btn-block" disabled>Closed</button>`;
+    }
+    return `
+      <article class="card test-card">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <span class="badge badge-blue">${esc(q.subject)}</span>
+          ${badge}
+        </div>
+        <div class="test-title">${esc(q.title)}</div>
+        <div class="test-meta">
+          <span>${q.qCount} question${q.qCount === 1 ? '' : 's'}</span>
+          <span>${q.duration_minutes ? q.duration_minutes + ' min' : 'No time limit'}</span>
+          ${q.expires_at ? `<span>Closes: ${fmtDateTime(q.expires_at)}</span>` : ''}
+        </div>
+        <div class="spacer"></div>
+        ${btnHtml}
+      </article>`;
+  }).join('');
+}
+
+$('#testsGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-start]');
+  if (b) startQuiz(b.dataset.start);
+});
+
+function renderMyResults() {
+  const body = $('#myResultsBody');
+  if (!state.submissions.length) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty"><h3>No submissions yet</h3><p>Complete a test to see your score here.</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = state.submissions.map(r => {
+    const p = pct(r.score, r.total_questions);
+    const title = (r.quizzes && r.quizzes.title) || 'Test';
+    const subject = (r.quizzes && r.quizzes.subject) || '—';
+    return `
+      <tr>
+        <td><span class="badge badge-blue">${esc(subject)}</span></td>
+        <td><strong>${esc(title)}</strong></td>
+        <td><strong>${r.score}</strong> / ${r.total_questions}</td>
+        <td class="hide-sm">${p}% <span class="pct-bar"><i style="width:${p}%"></i></span></td>
+        <td class="muted">${fmtDateTime(r.submitted_at)}</td>
+      </tr>`;
+  }).join('');
+}
+
+/* ---------- Live Quiz Runner ---------- */
+async function startQuiz(quizId) {
+  const quiz = state.quizzes.find(q => q.id === quizId);
+  if (!quiz || quiz.alreadyDone || quiz.expired) return;
+  const { data, error } = await sb.from('questions')
+    .select('id, question_text, image_url, option_a, option_b, option_c, option_d, correct_option')
+    .eq('quiz_id', quizId)
+    .order('created_at');
+  if (error || !data || !data.length) return toast('Could not load questions.', 'error');
+
+  state.activeQuiz = quiz;
+  state.questions = data;
+  state.answers = {};
+  state.currentIndex = 0;
+  state.submitting = false;
+
+  $('#qrTitle').textContent = quiz.title;
+  $('#qrSub').textContent = `${quiz.subject} · ${data.length} questions`;
+  showScreen('quizView');
+  renderQuestion();
+  renderPalette();
+
+  stopTimer();
+  if (quiz.duration_minutes) {
+    state.secondsLeft = quiz.duration_minutes * 60;
+    $('#qrTimer').hidden = false;
+    updateTimerDisplay();
+    state.timerHandle = setInterval(() => {
+      state.secondsLeft--;
+      updateTimerDisplay();
+      if (state.secondsLeft <= 0) {
+        stopTimer();
+        toast('Time is up! Submitting your test…', 'error');
+        submitQuiz();
+      }
+    }, 1000);
+  } else {
+    $('#qrTimer').hidden = true;
+  }
+}
+
+function stopTimer() {
+  if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+}
+function updateTimerDisplay() {
+  const el = $('#qrTimer');
+  el.textContent = fmtTimer(Math.max(0, state.secondsLeft));
+  el.classList.toggle('warn', state.secondsLeft <= 60);
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentIndex];
+  const total = state.questions.length;
+  $('#qrQNum').textContent = `Question ${state.currentIndex + 1} of ${total}`;
+
+  if (q.image_url) {
+    $('#qrImg').src = q.image_url;
+    $('#qrImgWrap').hidden = false;
+  } else {
+    $('#qrImgWrap').hidden = true;
+  }
+
+  if (q.question_text) {
+    $('#qrText').textContent = q.question_text;
+    $('#qrText').hidden = false;
+  } else {
+    $('#qrText').hidden = true;
+  }
+
+  const chosen = state.answers[q.id] || '';
+  $('#qrOptions').innerHTML = LETTERS.map(L => {
+    const label = q['option_' + L.toLowerCase()] || `Option ${L}`;
+    return `<button type="button" class="opt-choice ${chosen === L ? 'selected' : ''}" data-opt="${L}">
+      <span class="opt-letter">${L}</span>
+      <span>${esc(label)}</span>
+    </button>`;
+  }).join('');
+
+  $('#qrPrevBtn').disabled = state.currentIndex === 0;
+  $('#qrNextBtn').textContent = state.currentIndex === total - 1 ? 'Review & Finish' : 'Next →';
+  const ansCount = Object.keys(state.answers).length;
+  $('#qrProgressText').textContent = `${ansCount} of ${total} answered`;
+}
+
+function renderPalette() {
+  const total = state.questions.length;
+  const ansCount = Object.keys(state.answers).length;
+  $('#palCountBadge').textContent = `${ansCount} / ${total}`;
+  $('#paletteGrid').innerHTML = state.questions.map((q, i) => {
+    const cls = ['pal-btn'];
+    if (state.answers[q.id]) cls.push('answered');
+    if (i === state.currentIndex) cls.push('current');
+    return `<button type="button" class="${cls.join(' ')}" data-jump="${i}">${i + 1}</button>`;
+  }).join('');
+}
+
+$('#qrOptions').addEventListener('click', e => {
+  const b = e.target.closest('[data-opt]');
+  if (!b) return;
+  const q = state.questions[state.currentIndex];
+  state.answers[q.id] = b.dataset.opt;
+  renderQuestion();
+  renderPalette();
+});
+$('#qrClearBtn').addEventListener('click', () => {
+  const q = state.questions[state.currentIndex];
+  delete state.answers[q.id];
+  renderQuestion();
+  renderPalette();
+});
+$('#qrPrevBtn').addEventListener('click', () => {
+  if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); renderPalette(); }
+});
+$('#qrNextBtn').addEventListener('click', () => {
+  if (state.currentIndex < state.questions.length - 1) {
+    state.currentIndex++; renderQuestion(); renderPalette();
+  } else {
+    openSubmitModal();
+  }
+});
+$('#paletteGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-jump]');
+  if (!b) return;
+  state.currentIndex = Number(b.dataset.jump);
+  renderQuestion(); renderPalette();
+});
+
+/* Image Zoom */
+$('#qrImgWrap').addEventListener('click', () => {
+  $('#zoomImg').src = $('#qrImg').src;
+  const m = $('#zoomModal'); m.hidden = false; m.classList.add('open');
+});
+function closeZoom() { const m = $('#zoomModal'); m.classList.remove('open'); m.hidden = true; }
+$('#zoomCloseBtn').addEventListener('click', closeZoom);
+$('#zoomStage').addEventListener('click', e => { if (e.target === $('#zoomStage')) closeZoom(); });
+
+/* Submit Modal */
+function openSubmitModal() {
+  const total = state.questions.length;
+  const answered = Object.keys(state.answers).length;
+  const left = total - answered;
+  $('#submitModalMsg').textContent = `You have answered ${answered} out of ${total} questions.`;
+  const warn = $('#submitUnansweredWarn');
+  if (left > 0) {
+    warn.textContent = `${left} question${left === 1 ? ' is' : 's are'} still unanswered.`;
+    warn.hidden = false;
+  } else {
+    warn.hidden = true;
+  }
+  const m = $('#submitModal'); m.hidden = false; m.classList.add('open');
+}
+function closeSubmitModal() { const m = $('#submitModal'); m.classList.remove('open'); m.hidden = true; }
+$('#qrSubmitTopBtn').addEventListener('click', openSubmitModal);
+$('#qrSubmitSideBtn').addEventListener('click', openSubmitModal);
+$('#submitCancelBtn').addEventListener('click', closeSubmitModal);
+$('#submitConfirmBtn').addEventListener('click', () => { closeSubmitModal(); submitQuiz(); });
+
+async function submitQuiz() {
+  if (state.submitting) return;
+  state.submitting = true;
+  stopTimer();
+
+  const total = state.questions.length;
+  let score = 0;
+  state.questions.forEach(q => {
+    if (state.answers[q.id] && state.answers[q.id] === q.correct_option) score++;
+  });
+
+  const payload = {
+    quiz_id: state.activeQuiz.id,
+    roll_number: state.student.roll_number,
+    student_name: state.student.student_name,
+    answers: state.answers,
+    score,
+    total_questions: total
+  };
+
+  const btn = $('#submitConfirmBtn');
+  setBusy(btn, true, 'Submitting…');
+  const { error } = await sb.from('submissions').insert(payload);
+  setBusy(btn, false);
+
+  if (error) {
+    state.submitting = false;
+    return toast(error.code === '23505' ? 'You have already submitted this test.' : error.message, 'error');
+  }
+
+  $('#sumScore').textContent = `${score}/${total}`;
+  $('#sumPct').textContent = `${pct(score, total)}%`;
+  $('#sumTestTitle').textContent = `${state.activeQuiz.subject} — ${state.activeQuiz.title}`;
+  $('#sumTotal').textContent = total;
+  $('#sumAnswered').textContent = Object.keys(state.answers).length;
+  $('#sumCorrect').textContent = score;
+  showScreen('summaryView');
+}
+
+$('#sumBackBtn').addEventListener('click', () => enterDashboard());
+
+/* ---------- Init ---------- */
+function init() {
+  applyTheme(getThemePref());
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  loadOptionalSubjects();
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state.student = JSON.parse(saved);
+      if (state.student && state.student.roll_number) {
+        enterDashboard();
+        return;
+      }
+    }
+  } catch (_) {}
+  showScreen('authView');
+}
+init();
+</script>
+</body>
+</html>
